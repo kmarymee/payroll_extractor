@@ -14,16 +14,18 @@ def extract_totals(pdf_path):
         for page in pdf.pages:
             lines = page.extract_text_lines()
             for line in lines:
+                # Some PDFs render spaces between words and some don't (e.g. "10CARE TOTALS" vs "10CARETOTALS"),
+                # so match headers against the text with all whitespace removed.
+                compact = re.sub(r'\s+', '', line['text'])
 
-                
-                if re.match(REPATTERN, line['text']): # This indicates the beginning of a totals section
-                    write_totals = line['text']
+                if re.match(REPATTERN, compact): # This indicates the beginning of a totals section
+                    write_totals = compact
                     raw_totals[write_totals] = []
                     continue
                 elif write_totals and line['text'].startswith('****'): # This indicates the end of a totals section
                     write_totals = False
                     continue
-                elif line['text'] == 'COMPANYTOTALS': # This indicates the end of the final totals section
+                elif compact == 'COMPANYTOTALS': # This indicates the end of the final totals section
                     return raw_totals
 
                 if write_totals:
