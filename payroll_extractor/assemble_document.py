@@ -1,17 +1,25 @@
 from assemble_data import assemble_data, get_departments, get_labels
 import xlsxwriter
 import sys
-import shutil
+import os
+import re
 
 def assemble_document(pdf_path):
+    pdf_path = os.path.normpath(pdf_path)
+    if os.path.splitext(pdf_path)[1].lower() != '.pdf':
+        print(f"Error: '{pdf_path}' is not a PDF.")
+        sys.exit(1)
+    if not os.path.isfile(pdf_path):
+        print(f"Error: Could not find the file '{pdf_path}'.")
+        sys.exit(1)
+
     data = assemble_data(pdf_path)
 
-    path, ext = pdf_path.rsplit('.', 1)
-    doc_name = path.rsplit('\\', 1)[-1]  # Extract document name without path
-    print(f"Outputting assembled data to {doc_name}.xlsx...")
-    if ext.lower() != 'pdf':
-        print("Error: The provided file is not a PDF.")
-        sys.exit(1)
+    doc_name = os.path.splitext(os.path.basename(pdf_path))[0]  # Document name without path or extension
+    output_path = f'{doc_name}_sheet.xlsx'  # Written to the current directory, as before
+    # Excel worksheet names can't contain []:*?/\\ and are limited to 31 characters
+    sheet_name = re.sub(r'[\[\]:*?/\\]', '_', doc_name)[:31]
+    print(f"Outputting assembled data to {output_path}...")
 
     #So we can navitage columns easily
     letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z']
@@ -19,8 +27,8 @@ def assemble_document(pdf_path):
     departments = get_departments(data)
 
     # Create an Excel workbook and worksheet
-    workbook = xlsxwriter.Workbook(f'{doc_name}_sheet.xlsx') 
-    ws = workbook.add_worksheet(doc_name)
+    workbook = xlsxwriter.Workbook(output_path)
+    ws = workbook.add_worksheet(sheet_name)
 
     # Assemble the spreadsheet to be in the correct format
 
@@ -117,6 +125,7 @@ def assemble_document(pdf_path):
 
 
     workbook.close()
+    print(f"Saved {os.path.abspath(output_path)}")
     
     # Move the created workbook to the desired output path
     # shutil.move(f'{doc_name}_sheet.xlsx', output_path)

@@ -1,3 +1,3 @@
 @echo off
-python payroll_extractor\payroll_extractor.py %~1
+python "%~dp0payroll_extractor\payroll_extractor.py" "%~1"
 pause

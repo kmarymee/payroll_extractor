@@ -12,7 +12,9 @@
 
 ## Drag-and-Drop Usage
 - Drag and drop a compatible .PDF file on to run_payroll.bat
-- Ensure the file name and file **path** does not contain spaces.
+- File names and paths containing spaces are fine.
+- The spreadsheet is saved to the current directory (normally the folder containing run_payroll.bat); the full path is printed when it finishes.
+- Read the messages in the window before closing it. If you see a **WARNING** block, something in the PDF didn't line up with the company totals or wasn't recognized, and the spreadsheet needs a human look.
 
 ## Command Line Usage
 - Navigate to the directory where payroll_extractor.py exists.
@@ -21,5 +23,5 @@ EG:
     ```bat
     python payroll_extractor.py documents\payroll\010126.pdf
     ```
-- Running the script from the command line will allow the file name and path to contain spaces.
+- If the path contains spaces, wrap it in quotes.
 - The script will then output the spreadsheet to the current directory.

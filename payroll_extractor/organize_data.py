@@ -19,6 +19,14 @@ def organize_data(refined_data):
     def insert(table,key):
         table[key] = extract_point(refined_data, key)
 
+    # Same as insert, but falls back to an alternate label if the PDF uses a different name for the same item
+    # (e.g. some companies' PDFs say 'WA ER PFL' where others say 'WA ER PML').
+    def insert_alias(table, key, alias):
+        value = extract_point(refined_data, key)
+        if value is None:
+            value = extract_point(refined_data, alias)
+        table[key] = value
+
     #This function will insert a key-value pair into the specified table, 
     # where the value is the sum of the values extracted from the refined data using the provided keys.
     # Specifically for 401PCT and 401kPCT, and 401DLR and 401kDLR, which need to be combined into singular fields.
@@ -76,7 +84,7 @@ def organize_data(refined_data):
     insert(data['LIABILITIES'], 'ERSocial Security')
     insert(data['LIABILITIES'], 'ERMedicare')
     insert(data['LIABILITIES'], 'Fed Unemploy')
-    insert(data['LIABILITIES'], 'WA ER PML')
+    insert_alias(data['LIABILITIES'], 'WA ER PML', 'WA ER PFL')
     insert(data['LIABILITIES'], 'WA Unemploy')
     insert(data['LIABILITIES'], 'WA Emp Adm Fund')
     insert(data['LIABILITIES'], 'ER WA L&I')
